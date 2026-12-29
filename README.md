@@ -49,3 +49,6 @@ Each URL should be on a separate line.
 - Requests
 - Git
 - GitHub
+## Output Screenshot
+
+![Website Health Checker Output](website-checker-output.png)
