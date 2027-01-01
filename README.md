@@ -2,7 +2,7 @@
 
 [![UptimeWatch CI](https://github.com/dhaneshwaran941-collab/Website-Health-Checker/actions/workflows/test.yml/badge.svg)](https://github.com/dhaneshwaran941-collab/Website-Health-Checker/actions/workflows/test.yml)
 
-A Python-based website monitoring tool that checks website availability, HTTP status codes, and response times. It supports Docker, automated testing, GitHub Actions CI/CD, and scheduled monitoring.
+A Python-based website monitoring tool that checks website availability, HTTP status codes, and response times. It supports Docker, automated testing, GitHub Actions CI, and scheduled monitoring.
 
 ## Features
 
@@ -30,5 +30,7 @@ A Python-based website monitoring tool that checks website availability, HTTP st
 ## Installation
 
 ```bash
+git clone https://github.com/dhaneshwaran941-collab/Website-Health-Checker.git
+cd Website-Health-Checker
 pip install -r requirements.txt
 pip install pytest ruff
