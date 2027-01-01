@@ -1,20 +1,20 @@
+import json
+import os
+import sys
+import time
+from datetime import UTC, datetime
 
 import requests
-import time
-import sys
-import os
-import json
-from datetime import datetime, timezone
 
 TIMEOUT = float(os.getenv("TIMEOUT", "5"))
 SITES_FILE = os.getenv("SITES_FILE", "sites.txt")
 RESULTS_FILE = os.getenv("RESULTS_FILE", "results/history.json")
 
 
-def check_website(url):
+def check_site(url, timeout=TIMEOUT):
     try:
         start_time = time.time()
-        response = requests.get(url, timeout=TIMEOUT)
+        response = requests.get(url, timeout=timeout)
         response_time = (time.time() - start_time) * 1000
 
         return {
@@ -33,33 +33,42 @@ def check_website(url):
         }
 
 
-def save_history(results):
-    os.makedirs(os.path.dirname(RESULTS_FILE) or ".", exist_ok=True)
+def load_sites(path=SITES_FILE):
+    with open(path, "r") as file:
+        return [line.strip() for line in file if line.strip()]
+
+
+def save_history(results, path=RESULTS_FILE):
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+
     history = []
 
-    if os.path.exists(RESULTS_FILE):
+    if os.path.exists(path):
         try:
-            with open(RESULTS_FILE, "r") as file:
+            with open(path, "r") as file:
                 history = json.load(file)
+
             if not isinstance(history, list):
                 history = []
+
         except (json.JSONDecodeError, OSError):
             history = []
 
     for result in results:
         history.append({
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             **result
         })
 
-    with open(RESULTS_FILE, "w") as file:
+    with open(path, "w") as file:
         json.dump(history, file, indent=4)
 
 
 def main():
     try:
-        with open(SITES_FILE, "r") as file:
-            websites = [line.strip() for line in file if line.strip()]
+        websites = load_sites()
     except OSError:
         print(f"Error: Cannot open {SITES_FILE}")
         sys.exit(1)
@@ -75,20 +84,21 @@ def main():
     results = []
 
     for url in websites:
-        result = check_website(url)
+        result = check_site(url)
         results.append(result)
 
         print(
             f"{url:<40} {result['status']:<10} "
-            f"{str(result['status_code']):<10} "
-            f"{str(result['response_time_ms']):<12}"
+            f"{result['status_code']!s:<10} "
+            f"{result['response_time_ms']!s:<12}"
         )
 
     save_history(results)
+
     print("=" * 75)
     print(f"History saved to: {RESULTS_FILE}")
 
-    if any(r["status"] == "DOWN" for r in results):
+    if any(result["status"] == "DOWN" for result in results):
         print("Result: Some websites are DOWN.")
         sys.exit(1)
 
